@@ -4,8 +4,7 @@ import { useState } from 'react';
 // Import the application's stylesheet.
 import './App.css';
 
-// Create a reusable square that receives its value
-// and click handler from the parent component.
+// Create a reusable square component.
 function Square({ value, onSquareClick }) {
   return (
     <button className="square" onClick={onSquareClick}>
@@ -14,25 +13,18 @@ function Square({ value, onSquareClick }) {
   );
 }
 
-// Create the Tic-Tac-Toe game board.
-export default function App() {
-
-  // Store the values of all nine squares.
-  const [squares, setSquares] = useState(Array(9).fill(null));
-
-  // Track whose turn it is.
-  const [xIsNext, setXIsNext] = useState(true);
+// Create the Tic-Tac-Toe board component.
+function Board({ xIsNext, squares, onPlay }) {
 
   // Handle a player's move.
   function handleClick(i) {
 
-    // Prevent overwriting an occupied square
-    // or continuing after a player has won.
+    // Prevent overwriting squares or playing after a win.
     if (squares[i] || calculateWinner(squares)) {
       return;
     }
 
-    // Create a copy of the current board.
+    // Copy the current board to preserve previous moves.
     const nextSquares = squares.slice();
 
     // Place the current player's symbol.
@@ -42,15 +34,14 @@ export default function App() {
       nextSquares[i] = 'O';
     }
 
-    // Update the board and switch players.
-    setSquares(nextSquares);
-    setXIsNext(!xIsNext);
+    // Send the updated board to the parent component.
+    onPlay(nextSquares);
   }
 
   // Determine whether a player has won.
   const winner = calculateWinner(squares);
 
-  // Display the winner or the next player's turn.
+  // Determine the game's current status.
   let status;
 
   if (winner) {
@@ -60,10 +51,8 @@ export default function App() {
   }
 
   return (
-    <div className="game">
-      <h1>Tic-Tac-Toe</h1>
-
-      {/* Display the winner or current player's turn. */}
+    <>
+      {/* Display the game's current status. */}
       <div className="status">
         {status}
       </div>
@@ -88,6 +77,51 @@ export default function App() {
         <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
         <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
       </div>
+    </>
+  );
+}
+
+// Create the parent application component.
+export default function App() {
+
+  // Track whose turn it is.
+  const [xIsNext, setXIsNext] = useState(true);
+
+  // Store the history of every board configuration.
+  const [history, setHistory] = useState([
+    Array(9).fill(null)
+  ]);
+
+  // Retrieve the most recent board from the history.
+  const currentSquares = history[history.length - 1];
+
+  // Save each new move to the game history.
+  function handlePlay(nextSquares) {
+
+    // Preserve previous moves and append the new board.
+    setHistory([...history, nextSquares]);
+
+    // Switch to the next player.
+    setXIsNext(!xIsNext);
+  }
+
+  return (
+    <div className="game">
+      <h1>Tic-Tac-Toe</h1>
+
+      {/* Display the current game board. */}
+      <div className="game-board">
+        <Board
+          xIsNext={xIsNext}
+          squares={currentSquares}
+          onPlay={handlePlay}
+        />
+      </div>
+
+      {/* Display the number of completed moves. */}
+      <div className="game-info">
+        <p>Moves completed: {history.length - 1}</p>
+      </div>
     </div>
   );
 }
@@ -111,7 +145,7 @@ function calculateWinner(squares) {
   for (let i = 0; i < lines.length; i++) {
     const [a, b, c] = lines[i];
 
-    // Check whether all three squares contain the same symbol.
+    // Determine whether all three symbols match.
     if (
       squares[a] &&
       squares[a] === squares[b] &&
