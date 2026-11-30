@@ -1,4 +1,5 @@
-// Import React's state management hook.
+
+ // Import React's state management hook.
 import { useState } from 'react';
 
 // Import the application's stylesheet.
@@ -13,18 +14,19 @@ function Square({ value, onSquareClick }) {
   );
 }
 
-// Create the Tic-Tac-Toe board component.
+// Create the Tic-Tac-Toe game board.
 function Board({ xIsNext, squares, onPlay }) {
 
   // Handle a player's move.
   function handleClick(i) {
 
-    // Prevent overwriting squares or playing after a win.
+    // Prevent overwriting an occupied square
+    // or continuing after a player has won.
     if (squares[i] || calculateWinner(squares)) {
       return;
     }
 
-    // Copy the board to preserve previous moves.
+    // Create a copy of the current board.
     const nextSquares = squares.slice();
 
     // Place the current player's symbol.
@@ -41,18 +43,25 @@ function Board({ xIsNext, squares, onPlay }) {
   // Determine whether a player has won.
   const winner = calculateWinner(squares);
 
-  // Determine the game's current status.
+  // Detect a draw when all squares are occupied
+  // and neither player has won.
+  const isDraw =
+    !winner && squares.every(square => square !== null);
+
+  // Determine the message displayed above the board.
   let status;
 
   if (winner) {
     status = 'Winner: ' + winner;
+  } else if (isDraw) {
+    status = 'Draw!';
   } else {
     status = 'Next player: ' + (xIsNext ? 'X' : 'O');
   }
 
   return (
     <>
-      {/* Display the game's current status. */}
+      {/* Display the current game status. */}
       <div className="status">
         {status}
       </div>
@@ -81,48 +90,48 @@ function Board({ xIsNext, squares, onPlay }) {
   );
 }
 
-// Create the parent application component.
+// Manage the overall game and its move history.
 export default function App() {
 
-  // Store the history of every board configuration.
+  // Store every version of the game board.
   const [history, setHistory] = useState([
     Array(9).fill(null)
   ]);
 
-  // Track which historical move is currently displayed.
+  // Track the currently selected move.
   const [currentMove, setCurrentMove] = useState(0);
 
   // Determine whose turn it is based on the move number.
   const xIsNext = currentMove % 2 === 0;
 
-  // Retrieve the board associated with the selected move.
+  // Retrieve the board for the currently selected move.
   const currentSquares = history[currentMove];
 
-  // Save each new move to the game history.
+  // Record a new move in the game history.
   function handlePlay(nextSquares) {
 
-    // Remove future moves if the player changes history.
+    // Remove future moves if a player has traveled
+    // backward in history and makes a different move.
     const nextHistory = [
       ...history.slice(0, currentMove + 1),
       nextSquares
     ];
 
-    // Update the stored game history.
+    // Update the game history.
     setHistory(nextHistory);
 
-    // Move to the newest board configuration.
+    // Move to the newest board.
     setCurrentMove(nextHistory.length - 1);
   }
 
-  // Navigate to a previous move.
+  // Allow players to return to a previous move.
   function jumpTo(nextMove) {
     setCurrentMove(nextMove);
   }
 
-  // Generate a clickable button for every historical move.
+  // Generate a button for every recorded move.
   const moves = history.map((squares, move) => {
 
-    // Create a description for the move.
     let description;
 
     if (move > 0) {
@@ -131,7 +140,6 @@ export default function App() {
       description = 'Go to game start';
     }
 
-    // Return a list item containing the move button.
     return (
       <li key={move}>
         <button onClick={() => jumpTo(move)}>
@@ -143,6 +151,7 @@ export default function App() {
 
   return (
     <div className="game">
+
       <h1>Tic-Tac-Toe</h1>
 
       {/* Display the current game board. */}
@@ -154,11 +163,12 @@ export default function App() {
         />
       </div>
 
-      {/* Display the interactive game history. */}
+      {/* Display the move counter and game history. */}
       <div className="game-info">
-        <h2>Move History</h2>
+        <p>Moves completed: {currentMove}</p>
         <ol>{moves}</ol>
       </div>
+
     </div>
   );
 }
@@ -180,6 +190,7 @@ function calculateWinner(squares) {
 
   // Check each possible winning combination.
   for (let i = 0; i < lines.length; i++) {
+
     const [a, b, c] = lines[i];
 
     // Determine whether all three symbols match.
