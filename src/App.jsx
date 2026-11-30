@@ -24,7 +24,7 @@ function Board({ xIsNext, squares, onPlay }) {
       return;
     }
 
-    // Copy the current board to preserve previous moves.
+    // Copy the board to preserve previous moves.
     const nextSquares = squares.slice();
 
     // Place the current player's symbol.
@@ -84,26 +84,62 @@ function Board({ xIsNext, squares, onPlay }) {
 // Create the parent application component.
 export default function App() {
 
-  // Track whose turn it is.
-  const [xIsNext, setXIsNext] = useState(true);
-
   // Store the history of every board configuration.
   const [history, setHistory] = useState([
     Array(9).fill(null)
   ]);
 
-  // Retrieve the most recent board from the history.
-  const currentSquares = history[history.length - 1];
+  // Track which historical move is currently displayed.
+  const [currentMove, setCurrentMove] = useState(0);
+
+  // Determine whose turn it is based on the move number.
+  const xIsNext = currentMove % 2 === 0;
+
+  // Retrieve the board associated with the selected move.
+  const currentSquares = history[currentMove];
 
   // Save each new move to the game history.
   function handlePlay(nextSquares) {
 
-    // Preserve previous moves and append the new board.
-    setHistory([...history, nextSquares]);
+    // Remove future moves if the player changes history.
+    const nextHistory = [
+      ...history.slice(0, currentMove + 1),
+      nextSquares
+    ];
 
-    // Switch to the next player.
-    setXIsNext(!xIsNext);
+    // Update the stored game history.
+    setHistory(nextHistory);
+
+    // Move to the newest board configuration.
+    setCurrentMove(nextHistory.length - 1);
   }
+
+  // Navigate to a previous move.
+  function jumpTo(nextMove) {
+    setCurrentMove(nextMove);
+  }
+
+  // Generate a clickable button for every historical move.
+  const moves = history.map((squares, move) => {
+
+    // Create a description for the move.
+    let description;
+
+    if (move > 0) {
+      description = 'Go to move #' + move;
+    } else {
+      description = 'Go to game start';
+    }
+
+    // Return a list item containing the move button.
+    return (
+      <li key={move}>
+        <button onClick={() => jumpTo(move)}>
+          {description}
+        </button>
+      </li>
+    );
+  });
 
   return (
     <div className="game">
@@ -118,9 +154,10 @@ export default function App() {
         />
       </div>
 
-      {/* Display the number of completed moves. */}
+      {/* Display the interactive game history. */}
       <div className="game-info">
-        <p>Moves completed: {history.length - 1}</p>
+        <h2>Move History</h2>
+        <ol>{moves}</ol>
       </div>
     </div>
   );
