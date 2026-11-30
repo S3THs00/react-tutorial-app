@@ -10,4 +10,14 @@
   padding: 0;
   text-align: center;
   cursor: pointer;
+
+  /* Center the X and O inside each square. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keep all three squares aligned horizontally. */
+.board-row {
+  display: flex;
 }
