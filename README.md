@@ -64,6 +64,7 @@ Open the application in a web browser:
 
 http://localhost:5173/
 
+
 ## Development Progress
 
 The application was developed incrementally, with Git commits documenting the major stages of development.
@@ -72,31 +73,32 @@ The application was developed incrementally, with Git commits documenting the ma
 
 Created and styled the initial square component.
 
-![Initial React Component](Images/Starter_App.webp)
+![Initial React Component](./Starter_App.PNG)
 
 ### 2. Nine-Square Game Board
 
 Expanded the reusable square component into a complete 3x3 Tic-Tac-Toe board.
 
-![Nine-Square Board](Images/Nine_Square_Board.webp)
+![Nine-Square Board](./Nine_Square_Board.PNG)
 
 ### 3. Winner Detection
 
 Implemented logic to evaluate all eight possible winning combinations and identify the winning player.
 
-![Winner Detection](Images/Winner_Detection.webp)
+![Winner Detection](./Winner_Detection.PNG)
 
 ### 4. Game History
 
 Implemented lifted state and game history tracking to preserve previous board configurations.
 
-![Game History](Images/Game_History.webp)
+![Game History](./Game_History.PNG)
 
 ### 5. Completed Application
 
 Completed interactive gameplay, move history navigation, time travel, and draw detection.
 
-![Completed Application](Images/Final.webp)
+![Completed Application](./Final.PNG)
+
 
 ## Testing and Verification
 
