@@ -26,8 +26,9 @@ export default function App() {
   // Handle a player's move.
   function handleClick(i) {
 
-    // Prevent overwriting an occupied square.
-    if (squares[i]) {
+    // Prevent overwriting an occupied square
+    // or continuing after a player has won.
+    if (squares[i] || calculateWinner(squares)) {
       return;
     }
 
@@ -46,13 +47,25 @@ export default function App() {
     setXIsNext(!xIsNext);
   }
 
+  // Determine whether a player has won.
+  const winner = calculateWinner(squares);
+
+  // Display the winner or the next player's turn.
+  let status;
+
+  if (winner) {
+    status = 'Winner: ' + winner;
+  } else {
+    status = 'Next player: ' + (xIsNext ? 'X' : 'O');
+  }
+
   return (
     <div className="game">
       <h1>Tic-Tac-Toe</h1>
 
-      {/* Display the current player's turn. */}
+      {/* Display the winner or current player's turn. */}
       <div className="status">
-        Next player: {xIsNext ? 'X' : 'O'}
+        {status}
       </div>
 
       {/* First row */}
@@ -77,4 +90,37 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+// Check the board for a winning combination.
+function calculateWinner(squares) {
+
+  // Define all eight possible winning combinations.
+  const lines = [
+    [0, 1, 2], // Top row
+    [3, 4, 5], // Middle row
+    [6, 7, 8], // Bottom row
+    [0, 3, 6], // Left column
+    [1, 4, 7], // Middle column
+    [2, 5, 8], // Right column
+    [0, 4, 8], // Descending diagonal
+    [2, 4, 6], // Ascending diagonal
+  ];
+
+  // Check each possible winning combination.
+  for (let i = 0; i < lines.length; i++) {
+    const [a, b, c] = lines[i];
+
+    // Check whether all three squares contain the same symbol.
+    if (
+      squares[a] &&
+      squares[a] === squares[b] &&
+      squares[a] === squares[c]
+    ) {
+      return squares[a];
+    }
+  }
+
+  // Return null if nobody has won.
+  return null;
 }
